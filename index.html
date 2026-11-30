@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="it" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Irrigazione AI – L'irrigazione intelligente per Home Assistant</title>
+<meta name="description" content="Integrazione per Home Assistant che decide da sola quando e quanto irrigare, zona per zona: formula o agronomo AI, autoapprendimento, blocchi meteo, sensore di portata, Live Activity e quattro card pronte. Nel catalogo ufficiale del Marketplace.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://irrigazioneai.acaonweb.it/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irrigazioneai.acaonweb.it/">
+<meta property="og:title" content="Irrigazione AI per Home Assistant">
+<meta property="og:description" content="L'impianto di irrigazione che decide da solo quanta acqua dare, zona per zona. Gratis, open source, nel Marketplace di Home Assistant.">
+<meta property="og:image" content="https://irrigazioneai.acaonweb.it/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+  // Lingua prima del rendering, per evitare lo sfarfallio
+  (function () {
+    var l = null;
+    try { l = localStorage.getItem('lang'); } catch (e) {}
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'it' || q === 'en') l = q;
+    if (!l) l = (navigator.language || 'it').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('lang', l);
+  })();
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 16l5-5 4 4 7-7M15 8h5v5"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 15a4 4 0 0 1 .6-8A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/img/icon.png" alt="">Irrigazione AI</a>
+    <div class="links">
+      <a href="#ai"><span lang="it">AI</span><span lang="en">AI</span></a>
+      <a href="#learning"><span lang="it">Apprendimento</span><span lang="en">Learning</span></a>
+      <a href="#weather"><span lang="it">Meteo</span><span lang="en">Weather</span></a>
+      <a href="#cards"><span lang="it">Card</span><span lang="en">Cards</span></a>
+      <a href="#flow"><span lang="it">Portata</span><span lang="en">Flow</span></a>
+      <a href="#install"><span lang="it">Installa</span><span lang="en">Install</span></a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="it">IT</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <a class="cta" href="#install"><span lang="it">Scarica</span><span lang="en">Get it</span></a>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow reveal">
+      <svg width="14" height="14"><use href="#i-shield"/></svg>
+      <span lang="it">Nel catalogo ufficiale del Marketplace di Home Assistant</span>
+      <span lang="en">In the official Home Assistant Marketplace catalog</span>
+    </div>
+    <img class="logo reveal" src="assets/img/logo-dark.png" alt="Irrigazione AI" width="839" height="256">
+    <h1 class="reveal d1">
+      <span lang="it">L'acqua giusta.<br><span class="grad">Zona per zona.</span></span>
+      <span lang="en">The right water.<br><span class="grad">Zone by zone.</span></span>
+    </h1>
+    <p class="lead reveal d2">
+      <span lang="it">L'impianto di irrigazione che decide da solo quando partire e quanta acqua dare. Un wizard al posto delle automazioni, una formula tua o un agronomo AI, e tutto sotto controllo dal telefono.</span>
+      <span lang="en">The irrigation system that decides on its own when to start and how much water to give. A wizard instead of automations, your own formula or an AI agronomist, and everything under control from your phone.</span>
+    </p>
+    <div class="btns reveal d3">
+      <a class="btn primary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=acaonweb&amp;repository=irrigazione-ai&amp;category=integration" target="_blank" rel="noopener">
+        <span lang="it">Apri in Home Assistant</span><span lang="en">Open in Home Assistant</span>
+      </a>
+      <a class="btn ghost" href="https://github.com/acaonweb/irrigazione-ai" target="_blank" rel="noopener">
+        <span lang="it">Codice su GitHub ›</span><span lang="en">Source on GitHub ›</span>
+      </a>
+    </div>
+  </div>
+  <div class="shot" id="heroShot">
+    <img src="assets/img/dashboard-real.webp" width="2400" height="1317" alt="Una dashboard reale con le card di Irrigazione AI" loading="eager">
+  </div>
+  <p class="caption">
+    <span lang="it">Una dashboard reale con le card di Irrigazione AI.</span>
+    <span lang="en">A real dashboard running the Irrigazione AI cards.</span>
+  </p>
+
+  <div class="wrap">
+    <div class="stats reveal">
+      <div><b>1</b><span lang="it">wizard, zero YAML</span><span lang="en">wizard, zero YAML</span></div>
+      <div><b>4</b><span lang="it">card pronte</span><span lang="en">ready-made cards</span></div>
+      <div><b>4</b><span lang="it">fornitori AI, anche locale</span><span lang="en">AI providers, local too</span></div>
+      <div><b>2</b><span lang="it">lingue: IT · EN</span><span lang="en">languages: IT · EN</span></div>
+      <div><b>0 €</b><span lang="it">gratis e open source</span><span lang="en">free and open source</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ WIZARD ============ -->
+<section class="block" id="wizard">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <div class="kicker blue"><span lang="it">Un wizard al posto delle automazioni</span><span lang="en">A wizard instead of automations</span></div>
+        <h2 class="big">
+          <span lang="it">Pochi passi.<br>Nessun YAML.</span>
+          <span lang="en">A few steps.<br>No YAML.</span>
+        </h2>
+        <p class="sub">
+          <span lang="it">Un impianto in Home Assistant di solito è un groviglio di helper, sensori template e automazioni. Qui scegli valvole, sensori e meteo in un wizard guidato, con una spiegazione chiara per ogni campo. Le zone si aggiungono e si modificano quando vuoi, senza riavvii.</span>
+          <span lang="en">An irrigation system in Home Assistant is usually a tangle of helpers, template sensors and automations. Here you pick valves, sensors and weather in a guided wizard, with a clear explanation for every field. Zones can be added and edited whenever you like, with no restarts.</span>
+        </p>
+        <ul class="list">
+          <li><span lang="it">Sistema, zone, programmazione, formula, AI e notifiche</span><span lang="en">System, zones, scheduling, formula, AI and notifications</span></li>
+          <li><span lang="it">Valvole <code>switch</code> o <code>valve</code>, di qualsiasi marca</span><span lang="en"><code>switch</code> or <code>valve</code> entities, any brand</span></li>
+          <li><span lang="it">Zone in parallelo o una dopo l'altra, se la pressione è bassa</span><span lang="en">Zones in parallel or one after another, if pressure is low</span></li>
+          <li><span lang="it">Tutto in italiano e in inglese: form, entità, card, notifiche</span><span lang="en">All in English and Italian: forms, entities, cards, notifications</span></li>
+        </ul>
+      </div>
+      <div class="reveal d2">
+        <div class="device small"><img src="assets/img/wizard-zone-real.webp" width="1112" height="1108" alt="Il form reale di una zona nel wizard" loading="lazy"></div>
+        <p class="caption"><span lang="it">Il form di una zona: quando irrigarla e la sua formula.</span><span lang="en">A zone's form: when to water it and its own formula.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI ============ -->
+<section class="block alt" id="ai">
+  <div class="wrap center">
+    <div class="kicker blue reveal"><span lang="it">Agronomo AI</span><span lang="en">AI agronomist</span></div>
+    <h2 class="big reveal d1">
+      <span lang="it">Prima di ogni ciclo,<br><span class="grad">ci pensa l'AI.</span></span>
+      <span lang="en">Before every cycle,<br><span class="grad">the AI thinks it over.</span></span>
+    </h2>
+    <p class="sub reveal d2">
+      <span lang="it">Accendi l'analisi AI e un modello decide se irrigare e quanti litri dare a ogni zona, guardando meteo, pioggia caduta e prevista, umidità del terreno, volume, esposizione e soprattutto le piante: rosmarino e lavanda vogliono poco, ortaggi e piante giovani di più.</span>
+      <span lang="en">Turn on AI analysis and a model decides whether to water and how many liters to give each zone, looking at the weather, rain fallen and expected, soil moisture, volume, exposure and above all the plants: rosemary and lavender want little, vegetables and young plants more.</span>
+    </p>
+  </div>
+  <div class="wrap">
+    <div class="grid g4" style="margin-top:60px">
+      <div class="tile reveal"><div class="icon blue"><svg><use href="#i-spark"/></svg></div><h3>OpenAI</h3><p lang="it">Con la tua chiave API, verificata da una richiesta di prova prima di salvare.</p><p lang="en">With your own API key, checked with a test request before saving.</p></div>
+      <div class="tile reveal d1"><div class="icon amber"><svg><use href="#i-spark"/></svg></div><h3>Anthropic Claude</h3><p lang="it">Stessa cosa: chiave tua, modello a scelta.</p><p lang="en">Same thing: your key, the model of your choice.</p></div>
+      <div class="tile reveal d2"><div class="icon green"><svg><use href="#i-spark"/></svg></div><h3>Google Gemini</h3><p lang="it">Ottimo con i modelli flash, a costi irrisori.</p><p lang="en">Great with the flash models, at a negligible cost.</p></div>
+      <div class="tile reveal d3"><div class="icon cyan"><svg><use href="#i-layers"/></svg></div><h3><span lang="it">Ollama · AI Task</span><span lang="en">Ollama · AI Task</span></h3><p lang="it">Modello locale o entità AI Task già configurata in Home Assistant. Gratis.</p><p lang="en">A local model, or an AI Task entity already set up in Home Assistant. Free.</p></div>
+    </div>
+    <div class="split" style="margin-top:80px">
+      <div class="reveal">
+        <h3 style="font-size:32px"><span lang="it">Ragiona come un agronomo.</span><span lang="en">Reasons like an agronomist.</span></h3>
+        <ul class="list">
+          <li><span lang="it">Stima l'evapotraspirazione del substrato</span><span lang="en">Estimates the substrate's evapotranspiration</span></li>
+          <li><span lang="it">Sottrae la pioggia caduta e quella prevista nelle prossime 12 ore</span><span lang="en">Subtracts rain fallen and rain expected over the next 12 hours</span></li>
+          <li><span lang="it">Dimensiona i litri sul volume di terra di ogni zona</span><span lang="en">Sizes the liters on each zone's soil volume</span></li>
+          <li><span lang="it">0 litri sopra il 70% di umidità, minimo di mantenimento tra 50 e 65%</span><span lang="en">0 liters above 70% moisture, a maintenance minimum between 50 and 65%</span></li>
+          <li><span lang="it">Il pulsante <i>Analizza ora</i> mostra cosa farebbe, senza aprire una valvola</span><span lang="en">The <i>Analyze now</i> button shows what it would do, without opening a valve</span></li>
+          <li><span lang="it">Se l'AI non risponde scegli tu: formula, AI spenta o ciclo saltato</span><span lang="en">If the AI doesn't answer you choose: formula, AI off or skip the cycle</span></li>
+        </ul>
+      </div>
+      <div class="panel reveal d2">
+        <div class="kicker green" style="margin-bottom:6px"><span lang="it">Decisione AI</span><span lang="en">AI decision</span></div>
+        <div style="font-size:30px;font-weight:700"><span lang="it">Irrigare</span><span lang="en">Water</span></div>
+        <p style="color:var(--muted);margin:10px 0 18px">
+          <span lang="it">«Terriccio asciutto e 28 °C, nessuna pioggia prevista: dose piena per l'orto, ridotta per le aromatiche esposte a nord.»</span>
+          <span lang="en">“Dry soil and 28 °C, no rain expected: full dose for the vegetables, reduced for the north-facing herbs.”</span>
+        </p>
+        <div class="preview">
+          <div><span lang="it">Orto · pomodori e basilico</span><span lang="en">Vegetables · tomatoes and basil</span><b>18 L</b></div>
+          <div><span lang="it">Aromatiche · rosmarino, lavanda</span><span lang="en">Herbs · rosemary, lavender</span><b>6 L</b></div>
+          <div><span lang="it">Limone in vaso 50 cm</span><span lang="en">Lemon tree, 50 cm pot</span><b>9 L</b></div>
+        </div>
+        <p class="caption" style="text-align:left"><span lang="it">Esempio illustrativo.</span><span lang="en">Illustrative example.</span></p>
+      </div>
+    </div>
+    <p class="center reveal" style="color:var(--muted);margin-top:50px">
+      <span lang="it">Quanto costa? Una richiesta per ciclo: con i modelli piccoli una frazione di centesimo. Con 2–3 cicli a settimana, 5 $ di credito durano ben più di un anno.</span>
+      <span lang="en">How much does it cost? One request per cycle: with small models a fraction of a cent. With 2–3 cycles a week, $5 of credit lasts well over a year.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ FORMULA ============ -->
+<section class="block" id="formula">
+  <div class="wrap">
+    <div class="split rev">
+      <div class="reveal">
+        <div class="kicker green"><span lang="it">Oppure la tua formula</span><span lang="en">Or your own formula</span></div>
+        <h2 class="big"><span lang="it">Jinja.<br>Con l'anteprima.</span><span lang="en">Jinja.<br>With a preview.</span></h2>
+        <p class="sub">
+          <span lang="it">La durata la calcola un template Jinja, nello stesso editor di Home Assistant: umidità, temperatura, meteo, portata, volume, esposizione, piante e qualsiasi <code>states('sensor.xxx')</code>. Prima di salvare vedi quanti minuti avrebbe ogni zona con i valori attuali. Ogni zona può avere la sua.</span>
+          <span lang="en">The duration is computed by a Jinja template, in the same editor Home Assistant uses: moisture, temperature, weather, flow rate, volume, exposure, plants and any <code>states('sensor.xxx')</code>. Before saving you see how many minutes each zone would get with the current values. Every zone can have its own.</span>
+        </p>
+        <p class="sub" style="font-size:18px">
+          <span lang="it">Vuoi solo un timer fisso? <code>{{ 20 }}</code> e hai finito, con programmazione, sicurezze e registro.</span>
+          <span lang="en">Just want a fixed timer? <code>{{ 20 }}</code> and you're done, with scheduling, safety and log.</span>
+        </p>
+      </div>
+      <div class="reveal d2">
+<pre class="code"><span class="c">{# Default #}</span>
+{{ (<span class="n">20</span> + <span class="n">20</span> * (<span class="n">100</span> - <span class="v">moisture</span>) / <span class="v">moisture</span>
+   + <span class="n">20</span> * <span class="v">temperature</span> / <span class="n">25</span>) * <span class="n">0.9</span>
+   * <span class="v">weather_factor</span> * <span class="v">coefficient</span> }}
+
+<span class="c">{# Liters from the soil volume #}</span>
+{{ <span class="v">soil_volume</span> * (<span class="n">60</span> - <span class="v">moisture</span>) / <span class="n">100</span> / <span class="v">flow_rate</span> }}
+
+<span class="c">{# Less water for Mediterranean plants #}</span>
+{{ (<span class="n">40</span> - <span class="v">moisture</span> / <span class="n">2</span>)
+   * (<span class="n">0.6</span> <span class="k">if</span> <span class="n">'rosemary'</span> <span class="k">in</span> <span class="v">plants</span> | lower <span class="k">else</span> <span class="n">1</span>)
+   * <span class="v">weather_factor</span> }}</pre>
+        <div class="preview">
+          <div><span lang="it">Anteprima · Terrazzo</span><span lang="en">Preview · Terrace</span><b>24 min</b></div>
+          <div><span lang="it">Anteprima · Aiuola nord</span><span lang="en">Preview · North bed</span><b>11 min</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEARNING ============ -->
+<section class="block alt" id="learning">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <div class="kicker green"><span lang="it">Autoapprendimento per zona</span><span lang="en">Per-zone self-learning</span></div>
+        <h2 class="big"><span lang="it">Ogni zona impara<br>la sua dose.</span><span lang="en">Every zone learns<br>its own dose.</span></h2>
+        <p class="sub">
+          <span lang="it">Dopo ogni irrigazione guarda quanto sale l'umidità del terreno nelle 3 ore successive. Se il picco resta sotto l'obiettivo (60%), la prossima volta dà un po' più d'acqua; se lo supera, un po' meno.</span>
+          <span lang="en">After each watering it watches how far soil moisture rises over the next 3 hours. If the peak stays below the target (60%), next time the zone gets a bit more water; if it goes above, a bit less.</span>
+        </p>
+        <ul class="list green">
+          <li><span lang="it">Un fattore che moltiplica i minuti di formula o AI</span><span lang="en">A factor that multiplies the formula or AI minutes</span></li>
+          <li><span lang="it">Al massimo ±15% per ciclo, sempre tra ×0,5 e ×2</span><span lang="en">At most ±15% per cycle, always between ×0.5 and ×2</span></li>
+          <li><span lang="it">Il campione si scarta se nel frattempo piove</span><span lang="en">A sample is discarded if it rains in the meantime</span></li>
+          <li><span lang="it">Lo accendi zona per zona, dal form o dalla card</span><span lang="en">Turn it on zone by zone, from the form or the card</span></li>
+        </ul>
+      </div>
+      <div class="panel learn-chart reveal d2" id="learnChart">
+        <svg viewBox="0 0 480 300" role="img" aria-label="Fattore appreso nei cicli successivi">
+          <defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#2f8cff"/></linearGradient></defs>
+          <line class="target" x1="20" x2="460" y1="90" y2="90"/>
+          <text class="lbl" x="20" y="80" lang="it">obiettivo 60%</text><text class="lbl" x="20" y="80" lang="en">target 60%</text>
+          
+          <rect class="barv" x="40"  y="190" width="50" height="80" rx="8"/>
+          <rect class="barv" x="120" y="160" width="50" height="110" rx="8" style="transition-delay:.15s"/>
+          <rect class="barv" x="200" y="128" width="50" height="142" rx="8" style="transition-delay:.3s"/>
+          <rect class="barv" x="280" y="102" width="50" height="168" rx="8" style="transition-delay:.45s"/>
+          <rect class="barv" x="360" y="92"  width="50" height="178" rx="8" style="transition-delay:.6s"/>
+          <text class="fac" x="65"  y="182" text-anchor="middle">×1.00</text>
+          <text class="fac" x="145" y="152" text-anchor="middle">×1.15</text>
+          <text class="fac" x="225" y="120" text-anchor="middle">×1.32</text>
+          <text class="fac" x="305" y="94"  text-anchor="middle">×1.45</text>
+          <text class="fac" x="385" y="84"  text-anchor="middle">×1.48</text>
+          <text class="lbl" x="65"  y="292" text-anchor="middle">1</text>
+          <text class="lbl" x="145" y="292" text-anchor="middle">2</text>
+          <text class="lbl" x="225" y="292" text-anchor="middle">3</text>
+          <text class="lbl" x="305" y="292" text-anchor="middle">4</text>
+          <text class="lbl" x="385" y="292" text-anchor="middle">5</text>
+        </svg>
+        <p class="caption" style="text-align:left">
+          <span lang="it">Picco di umidità dopo ogni ciclo e fattore appreso: la zona si avvicina all'obiettivo da sola (esempio).</span>
+          <span lang="en">Moisture peak after each cycle and learned factor: the zone closes in on the target by itself (example).</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WEATHER ============ -->
+<section class="block" id="weather">
+  <div class="wrap center">
+    <div class="kicker amber reveal"><span lang="it">Blocchi meteo</span><span lang="en">Weather blocks</span></div>
+    <h2 class="big reveal d1"><span lang="it">Non annaffia<br>sotto la pioggia.</span><span lang="en">It won't water<br>in the rain.</span></h2>
+    <p class="sub reveal d2">
+      <span lang="it">Né quando la pioggia sta per arrivare, né col gelo, né col vento forte. Ogni soglia si cambia o si spegne, e ogni controllo usa solo i dati che ci sono: se il tuo servizio meteo non ha la previsione oraria o il vento, quel controllo si salta e l'irrigazione va avanti.</span>
+      <span lang="en">Nor when rain is on its way, nor in frost, nor in strong wind. Every threshold can be changed or turned off, and every check only uses the data that's there: if your weather service has no hourly forecast or no wind, that check is skipped and watering goes ahead.</span>
+    </p>
+  </div>
+  <div class="wrap">
+    <div class="grid g4" style="margin-top:60px">
+      <div class="tile reveal"><div class="icon blue"><svg><use href="#i-drop"/></svg></div><h3><span lang="it">Piove ora</span><span lang="en">Raining now</span></h3><p lang="it">Dal tuo sensore di pioggia o, in mancanza, dall'entità meteo.</p><p lang="en">From your rain sensor or, if missing, from the weather entity.</p></div>
+      <div class="tile reveal d1"><div class="icon cyan"><svg><use href="#i-rain"/></svg></div><h3><span lang="it">Pioggia prevista</span><span lang="en">Rain expected</span></h3><p lang="it">Nelle prossime ore (2 di default), dalla previsione oraria.</p><p lang="en">Within the next hours (2 by default), from the hourly forecast.</p></div>
+      <div class="tile reveal d2"><div class="icon blue"><svg><use href="#i-snow"/></svg></div><h3><span lang="it">Gelo</span><span lang="en">Frost</span></h3><p lang="it">Sotto 3 °C ora o nelle prossime 3 ore.</p><p lang="en">Below 3 °C now or in the next 3 hours.</p></div>
+      <div class="tile reveal d3"><div class="icon amber"><svg><use href="#i-wind"/></svg></div><h3><span lang="it">Vento forte</span><span lang="en">Strong wind</span></h3><p lang="it">Oltre 30 km/h, dal tuo anemometro o dal meteo.</p><p lang="en">Above 30 km/h, from your wind sensor or the weather.</p></div>
+    </div>
+    <div class="panel reveal" style="margin-top:30px">
+      <h3 style="font-size:22px;margin-bottom:8px"><span lang="it">Vuoi irrigare lo stesso?</span><span lang="en">Want to water anyway?</span></h3>
+      <p style="color:var(--muted);margin:0">
+        <span lang="it">L'azione <code>irrigazione_ai.start</code> con <code>force: true</code> ignora i blocchi solo per quella partenza. Oppure tocca la tile di una zona sulla card: la valvola si apre subito e si chiude da sola dopo la chiusura di sicurezza. Ogni ciclo saltato finisce nel calendario con il motivo, e ti arriva una notifica.</span>
+        <span lang="en">The <code>irrigazione_ai.start</code> action with <code>force: true</code> ignores the blocks for that start only. Or tap a zone's tile on the card: the valve opens right away and closes by itself after the safety close. Every skipped cycle lands in the calendar with the reason, and you get a notification.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARDS (scrollytelling) ============ -->
+<section class="block alt" id="cards">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker blue reveal"><span lang="it">Quattro card pronte</span><span lang="en">Four ready-made cards</span></div>
+      <h2 class="big reveal d1"><span lang="it">Tutto l'impianto,<br>a colpo d'occhio.</span><span lang="en">The whole system,<br>at a glance.</span></h2>
+      <p class="sub reveal d2"><span lang="it">Le cerchi in <i>Aggiungi card</i> scrivendo «Irrigazione AI». Nessuna card esterna da installare.</span><span lang="en">Find them in <i>Add card</i> by searching “Irrigazione AI”. No third-party cards to install.</span></p>
+    </div>
+
+    <div class="story">
+      <div class="media"><div class="frame">
+        <img data-i="0" lang="it" src="assets/img/card-control-it.webp" alt="Card di controllo">
+        <img data-i="0" lang="en" src="assets/img/card-control-en.webp" alt="Control card">
+        <img data-i="1" lang="it" src="assets/img/card-running-it.webp" alt="Card durante l'irrigazione" loading="lazy">
+        <img data-i="1" lang="en" src="assets/img/card-running-en.webp" alt="Card while watering" loading="lazy">
+        <img data-i="2" lang="it" src="assets/img/card-charts-it.webp" alt="Card dei grafici" loading="lazy">
+        <img data-i="2" lang="en" src="assets/img/card-charts-en.webp" alt="Charts card" loading="lazy">
+        <img data-i="3" lang="it" src="assets/img/card-moisture-it.webp" alt="Card umidità" loading="lazy">
+        <img data-i="3" lang="en" src="assets/img/card-moisture-en.webp" alt="Moisture card" loading="lazy">
+        <img data-i="4" lang="it" src="assets/img/card-log-it.webp" alt="Card registro" loading="lazy">
+        <img data-i="4" lang="en" src="assets/img/card-log-en.webp" alt="Log card" loading="lazy">
+      </div></div>
+
+      <div class="steps">
+        <div class="step" data-i="0">
+          <div class="kicker blue">irrigazione-ai-card</div>
+          <h3><span lang="it">Il pannello di controllo.</span><span lang="en">The control panel.</span></h3>
+          <p>
+            <span lang="it">Avvio, stop, analisi AI e blocco pioggia. Una tile per zona con umidità (🔴 secco, 🟢 ottimale, 💧 bagnato), minuti previsti e AI, litri, fine prevista e batteria della valvola. Sotto, la programmazione di ogni zona e l'interruttore dell'autoapprendimento con il fattore appreso.</span>
+            <span lang="en">Start, stop, AI analysis and rain block. One tile per zone with moisture (🔴 dry, 🟢 optimal, 💧 wet), planned and AI minutes, liters, expected end and valve battery. Below, each zone's schedule and the self-learning switch with the learned factor.</span>
+          </p>
+          <img class="m" lang="it" src="assets/img/card-control-it.webp" alt="" loading="lazy"><img class="m" lang="en" src="assets/img/card-control-en.webp" alt="" loading="lazy">
+        </div>
+        <div class="step" data-i="1">
+          <div class="kicker blue"><span lang="it">Durante l'irrigazione</span><span lang="en">While watering</span></div>
+          <h3><span lang="it">Si accende di blu.</span><span lang="en">It lights up blue.</span></h3>
+          <p>
+            <span lang="it">La zona che sta irrigando si illumina con un irrigatore che oscilla. Con il dosaggio a litri vedi in diretta i litri erogati sull'obiettivo e l'orario di fine stimato. Il timer manuale (15/30/60) fissa i minuti di tutte le zone, il primo pulsante lascia decidere formula o AI.</span>
+            <span lang="en">The zone that's watering lights up with a swinging sprinkler. With dose by liters you see live the liters delivered against the target and the estimated end time. The manual timer (15/30/60) fixes every zone's minutes; the first button lets the formula or the AI decide.</span>
+          </p>
+          <img class="m" lang="it" src="assets/img/card-running-it.webp" alt="" loading="lazy"><img class="m" lang="en" src="assets/img/card-running-en.webp" alt="" loading="lazy">
+        </div>
+        <div class="step" data-i="2">
+          <div class="kicker blue">irrigazione-ai-charts-card</div>
+          <h3><span lang="it">I numeri dell'acqua.</span><span lang="en">The water numbers.</span></h3>
+          <p>
+            <span lang="it">Litri di oggi, del mese e totali; consumo degli ultimi 7 giorni a barre; meteo delle ultime 24 ore; umidità di ogni zona negli ultimi 5 giorni, con le fasce rossa, verde e blu.</span>
+            <span lang="en">Liters today, this month and in total; water use over the last 7 days as bars; weather over the last 24 hours; each zone's moisture over the last 5 days, with red, green and blue bands.</span>
+          </p>
+          <img class="m" lang="it" src="assets/img/card-charts-it.webp" alt="" loading="lazy"><img class="m" lang="en" src="assets/img/card-charts-en.webp" alt="" loading="lazy">
+        </div>
+        <div class="step" data-i="3">
+          <div class="kicker blue">irrigazione-ai-moisture-card</div>
+          <h3><span lang="it">Anche i vasi fuori impianto.</span><span lang="en">Pots outside the system too.</span></h3>
+          <p>
+            <span lang="it">Lo stesso grafico dell'umidità per i sensori che scegli tu: vasi annaffiati a mano, aromatiche, piante che non sono zone dell'impianto.</span>
+            <span lang="en">The same moisture chart for sensors of your choice: hand-watered pots, herbs, plants that aren't zones of the system.</span>
+          </p>
+          <img class="m" lang="it" src="assets/img/card-moisture-it.webp" alt="" loading="lazy"><img class="m" lang="en" src="assets/img/card-moisture-en.webp" alt="" loading="lazy">
+        </div>
+        <div class="step" data-i="4">
+          <div class="kicker blue">irrigazione-ai-log-card</div>
+          <h3><span lang="it">Il registro di ogni goccia.</span><span lang="en">A log of every drop.</span></h3>
+          <p>
+            <span lang="it">Una riga per evento: cicli, aperture manuali, cicli saltati con il motivo, con giorno, ora e litri, più la prossima irrigazione prevista. Tocca una riga per i minuti e i litri di ogni zona.</span>
+            <span lang="en">One row per event: cycles, manual openings, skipped cycles with the reason, with day, time and liters, plus the next planned watering. Tap a row for each zone's minutes and liters.</span>
+          </p>
+          <img class="m" lang="it" src="assets/img/card-log-it.webp" alt="" loading="lazy"><img class="m" lang="en" src="assets/img/card-log-en.webp" alt="" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE ACTIVITY ============ -->
+<section class="block" id="live">
+  <div class="wrap">
+    <div class="split rev">
+      <div class="reveal">
+        <div class="kicker blue">Live Activity · Live Update</div>
+        <h2 class="big"><span lang="it">Sul telefono,<br>in tempo reale.</span><span lang="en">On your phone,<br>in real time.</span></h2>
+        <p class="sub">
+          <span lang="it">Mentre irriga, l'iPhone mostra una Live Activity sulla schermata di blocco e nella Dynamic Island; su Android 16+ arriva come Live Update. Gli aggiornamenti sono silenziosi, il suono solo all'avvio e alla fine. Alla fine compare il riepilogo dei litri, poi sparisce da sola dopo 5 minuti.</span>
+          <span lang="en">While watering, your iPhone shows a Live Activity on the lock screen and in the Dynamic Island; on Android 16+ it arrives as a Live Update. Updates are silent, sound plays only at start and end. At the end a liters summary appears, then it goes away by itself after 5 minutes.</span>
+        </p>
+        <ul class="list">
+          <li><span lang="it">Funziona anche per le valvole aperte a mano</span><span lang="en">Also works for valves opened by hand</span></li>
+          <li><span lang="it">Un tocco apre la dashboard che preferisci</span><span lang="en">A tap opens the dashboard of your choice</span></li>
+          <li><span lang="it">Notifiche di avvio, fine, ciclo saltato, errore AI, valvola che non chiude, terreno secco</span><span lang="en">Notifications for start, end, skipped cycle, AI error, valve that won't close, dry soil</span></li>
+        </ul>
+        <p class="caption" style="text-align:left;margin-top:22px">
+          <span lang="it">Serve l'app Home Assistant (Companion) e un accesso remoto funzionante (Home Assistant Cloud o un tuo URL esterno).</span>
+          <span lang="en">Requires the Home Assistant (Companion) app and working remote access (Home Assistant Cloud or your own external URL).</span>
+        </p>
+      </div>
+      <div class="reveal d2">
+        <div class="phone">
+          <div class="screen">
+            <div class="island"><span class="dot">💧</span><span>17:41</span></div>
+            <div class="date"><span lang="it">sabato 14 giugno</span><span lang="en">Saturday, June 14</span></div>
+            <div class="clock">7:12</div>
+            <div class="la">
+              <div class="top"><span><span lang="it">💧 Irrigazione · AI</span><span lang="en">💧 Watering · AI</span></span><span>17:41</span></div>
+              <div class="row"><span lang="it">1️⃣ Secondo piano · fine 17:41</span><span lang="en">1️⃣ Second floor · ends 17:41</span></div>
+              <div class="row"><span lang="it">2️⃣ Sottotetto · fine 17:30</span><span lang="en">2️⃣ Attic · ends 17:30</span></div>
+              <div class="bar"><i></i></div>
+            </div>
+          </div>
+        </div>
+        <p class="caption"><span lang="it">Ricostruzione della Live Activity.</span><span lang="en">Reconstruction of the Live Activity.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCHEDULE / PLANTS ============ -->
+<section class="block alt" id="zones">
+  <div class="wrap center">
+    <div class="kicker green reveal"><span lang="it">Ogni zona è diversa</span><span lang="en">Every zone is different</span></div>
+    <h2 class="big reveal d1"><span lang="it">I suoi giorni.<br>Le sue piante.</span><span lang="en">Its own days.<br>Its own plants.</span></h2>
+  </div>
+  <div class="wrap">
+    <div class="grid g3" style="margin-top:60px">
+      <div class="tile reveal"><div class="icon green"><svg><use href="#i-cal"/></svg></div><h3><span lang="it">Programmazione per zona</span><span lang="en">Per-zone schedule</span></h3><p lang="it">Spenta, a giorni alterni, giorni scelti o tutti i giorni, anche direttamente dalla card. Cambiarla non interrompe un ciclo in corso.</p><p lang="en">Off, every other day, chosen days or every day, straight from the card too. Changing it doesn't interrupt a running cycle.</p></div>
+      <div class="tile reveal d1"><div class="icon green"><svg><use href="#i-leaf"/></svg></div><h3><span lang="it">Piante in parole tue</span><span lang="en">Plants in your own words</span></h3><p lang="it">«Rosmarino e lavanda in fioriera», «limone in vaso da 50 cm»: l'AI conosce il fabbisogno delle piante comuni e la formula le vede nella variabile <code>plants</code>.</p><p lang="en">“Rosemary and lavender in a planter”, “lemon tree in a 50 cm pot”: the AI knows common plants' needs and the formula sees them in the <code>plants</code> variable.</p></div>
+      <div class="tile reveal d2"><div class="icon blue"><svg><use href="#i-gauge"/></svg></div><h3><span lang="it">Dati della zona</span><span lang="en">Zone data</span></h3><p lang="it">Valvola, sensore di umidità, portata, durata minima e massima, coefficiente, volume di terra, esposizione al sole.</p><p lang="en">Valve, moisture sensor, flow rate, minimum and maximum duration, coefficient, soil volume, sun exposure.</p></div>
+      <div class="tile reveal"><div class="icon red"><svg><use href="#i-bell"/></svg></div><h3><span lang="it">Terreno secco</span><span lang="en">Dry soil</span></h3><p lang="it">Sotto soglia per 5 minuti? Una notifica per episodio e la zona diventa rossa sulla card.</p><p lang="en">Below the threshold for 5 minutes? One notification per episode and the zone turns red on the card.</p></div>
+      <div class="tile reveal d1"><div class="icon cyan"><svg><use href="#i-bolt"/></svg></div><h3><span lang="it">Dashboard Energia</span><span lang="en">Energy dashboard</span></h3><p lang="it">I sensori Acqua oggi / mese / totale, dell'impianto e di ogni zona, entrano nella dashboard Energia.</p><p lang="en">The Water today / month / total sensors, for the system and each zone, go into the Energy dashboard.</p></div>
+      <div class="tile reveal d2"><div class="icon amber"><svg><use href="#i-cal"/></svg></div><h3><span lang="it">Calendario</span><span lang="en">Calendar</span></h3><p lang="it">Ogni ciclo con minuti e litri reali per zona, le aperture manuali, i cicli saltati col motivo e la prossima irrigazione.</p><p lang="en">Every cycle with real minutes and liters per zone, manual openings, skipped cycles with the reason and the next watering.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW ============ -->
+<section class="block" id="flow">
+  <div class="wrap center">
+    <div class="kicker blue reveal"><span lang="it">Sensore di portata, opzionale</span><span lang="en">Flow sensor, optional</span></div>
+    <h2 class="big reveal d1"><span lang="it">Litri misurati.<br><span class="grad">Non stimati.</span></span><span lang="en">Liters measured.<br><span class="grad">Not estimated.</span></span></h2>
+    <p class="sub reveal d2">
+      <span lang="it">Hai un flussimetro o un contatore smart sulla linea di una zona? Aggiungilo alla zona. Riconosce da solo il tipo dall'unità di misura: portata (L/min, L/h, m³/h, gal/min…) o contatore che sale (L, m³, gal, ft³…).</span>
+      <span lang="en">Got a flow meter or a smart water meter on a zone's line? Add it to the zone. It recognizes the kind from the unit by itself: flow rate (L/min, L/h, m³/h, gal/min…) or a meter that only goes up (L, m³, gal, ft³…).</span>
+    </p>
+  </div>
+  <div class="wrap">
+    <div class="grid g2" style="margin-top:60px">
+      <div class="tile reveal"><div class="icon blue"><svg><use href="#i-drop"/></svg></div><h3><span lang="it">Litri reali ovunque</span><span lang="en">Real liters everywhere</span></h3><p lang="it">Nel registro, nei contatori e nella dashboard Energia. Se il sensore smette di rispondere, quel tratto si conta con la stima: i totali non restano mai vuoti.</p><p lang="en">In the log, the counters and the Energy dashboard. If the sensor stops answering, that stretch is counted with the estimate: totals never stay empty.</p></div>
+      <div class="tile reveal d1"><div class="icon green"><svg><use href="#i-gauge"/></svg></div><h3><span lang="it">Portata che si calibra</span><span lang="en">Self-calibrating flow rate</span></h3><p lang="it">La portata della zona si aggiorna da sola con le misure: minuti e litri tornano sempre.</p><p lang="en">The zone's flow rate updates itself from the measurements: minutes and liters always add up.</p></div>
+      <div class="tile reveal"><div class="icon red"><svg><use href="#i-bell"/></svg></div><h3><span lang="it">Allarmi</span><span lang="en">Alerts</span></h3><p lang="it">Acqua che scorre a valvola chiusa (perdita), poca o nessuna acqua a valvola aperta (rubinetto chiuso, gocciolatori intasati), molta più acqua del solito (tubo rotto: la zona si chiude subito).</p><p lang="en">Water flowing with the valve closed (leak), little or no water with the valve open (closed tap, clogged drippers), much more water than usual (broken pipe: the zone is closed right away).</p></div>
+      <div class="tile reveal d1"><div class="icon cyan"><svg><use href="#i-drop"/></svg></div><h3><span lang="it">Irriga a litri</span><span lang="en">Water by liters</span></h3><p lang="it">Facoltativo: la valvola si chiude quando sono passati i litri decisi da formula o AI, qualunque sia la pressione. Se qualcosa va storto, la zona finisce a tempo.</p><p lang="en">Optional: the valve closes once the liters decided by the formula or the AI have flowed, whatever the pressure. If something goes wrong, the zone finishes by time.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="block alt" id="safety">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <div class="kicker red"><span lang="it">Sicurezza</span><span lang="en">Safety</span></div>
+        <h2 class="big"><span lang="it">Fatto per non<br>allagare niente.</span><span lang="en">Built not to<br>flood anything.</span></h2>
+      </div>
+      <div class="reveal d2">
+        <ul class="list amber" style="margin-top:0">
+          <li><span lang="it">Chiusura di sicurezza per le valvole aperte a mano</span><span lang="en">Safety close for valves opened by hand</span></li>
+          <li><span lang="it">Chiusura automatica delle valvole rimaste aperte se Home Assistant si riavvia a metà ciclo</span><span lang="en">Automatic closing of valves left open if Home Assistant restarts mid-cycle</span></li>
+          <li><span lang="it">Tre tentativi di chiusura per valvola, con avviso se non si chiude</span><span lang="en">Three closing attempts per valve, with an alert if it won't close</span></li>
+          <li><span lang="it">Durata sempre tra minimo e massimo della zona, qualunque cosa decidano formula o AI</span><span lang="en">Duration always between the zone's minimum and maximum, whatever the formula or the AI decide</span></li>
+          <li><span lang="it">Formula personale che si rompe? Si usa quella predefinita e l'errore resta visibile</span><span lang="en">A custom formula breaks? The default one is used and the error stays visible</span></li>
+          <li><span lang="it">AI che non risponde: formula, AI spenta o ciclo saltato, a tua scelta, sempre con notifica</span><span lang="en">AI not answering: formula, AI off or skip the cycle, your choice, always with a notification</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW A CYCLE WORKS ============ -->
+<section class="block" id="cycle">
+  <div class="wrap center">
+    <div class="kicker blue reveal"><span lang="it">Come nasce un ciclo</span><span lang="en">How a cycle comes about</span></div>
+    <h2 class="big reveal d1"><span lang="it">Dall'orario<br>alla valvola.</span><span lang="en">From the clock<br>to the valve.</span></h2>
+  </div>
+  <div class="wrap">
+    <div class="grid g4" style="margin-top:60px">
+      <div class="tile reveal"><div class="icon blue"><svg><use href="#i-cal"/></svg></div><h3>1</h3><p lang="it">All'orario programmato partono solo le zone in programma quel giorno.</p><p lang="en">At the scheduled time only the zones due that day start.</p></div>
+      <div class="tile reveal d1"><div class="icon amber"><svg><use href="#i-rain"/></svg></div><h3>2</h3><p lang="it">Pioggia, pioggia prevista, gelo o vento? Ciclo saltato e scritto nel calendario.</p><p lang="en">Rain, rain expected, frost or wind? Cycle skipped and logged in the calendar.</p></div>
+      <div class="tile reveal d2"><div class="icon green"><svg><use href="#i-spark"/></svg></div><h3>3</h3><p lang="it">Timer manuale, oppure AI (litri ÷ portata) o formula per zona; poi × fattore appreso, dentro min e max.</p><p lang="en">Manual timer, or AI (liters ÷ flow rate) or per-zone formula; then × learned factor, within min and max.</p></div>
+      <div class="tile reveal d3"><div class="icon cyan"><svg><use href="#i-drop"/></svg></div><h3>4</h3><p lang="it">Le valvole si aprono, parte la Live Activity, alla fine il riepilogo dei litri.</p><p lang="en">Valves open, the Live Activity starts, and at the end comes the liters summary.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="block alt" id="install">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <div class="kicker green"><span lang="it">Installazione</span><span lang="en">Installation</span></div>
+        <h2 class="big"><span lang="it">Dal Marketplace,<br>in un minuto.</span><span lang="en">From the Marketplace,<br>in a minute.</span></h2>
+        <p class="sub">
+          <span lang="it">Irrigazione AI è nel catalogo ufficiale: niente repository personalizzati da aggiungere.</span>
+          <span lang="en">Irrigazione AI is in the official catalog: no custom repositories to add.</span>
+        </p>
+        <div class="btns" style="justify-content:flex-start;margin-top:30px">
+          <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=acaonweb&amp;repository=irrigazione-ai&amp;category=integration" target="_blank" rel="noopener">
+            <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in Home Assistant" height="40" style="height:40px;width:auto">
+          </a>
+        </div>
+      </div>
+      <ol class="steps-n reveal d2">
+        <li><div><span lang="it">In Home Assistant apri <b>Impostazioni → Marketplace</b> (prima del 2026.11: <b>HACS</b>) e cerca <b>Irrigazione AI</b>.</span><span lang="en">In Home Assistant open <b>Settings → Marketplace</b> (before 2026.11: <b>HACS</b>) and search for <b>Irrigazione AI</b>.</span></div></li>
+        <li><div><span lang="it">Installa e riavvia Home Assistant.</span><span lang="en">Install it and restart Home Assistant.</span></div></li>
+        <li><div><span lang="it"><b>Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Irrigazione AI.</b></span><span lang="en"><b>Settings → Devices &amp; services → Add integration → Irrigazione AI.</b></span></div></li>
+        <li><div><span lang="it">Segui il wizard, poi aggiungi le card a una dashboard.</span><span lang="en">Follow the wizard, then add the cards to a dashboard.</span></div></li>
+      </ol>
+    </div>
+
+    <h3 class="reveal" style="font-size:32px;margin:100px 0 24px"><span lang="it">Cosa serve</span><span lang="en">What you need</span></h3>
+    <div class="table-wrap reveal">
+      <table class="table">
+        <thead><tr><th><span lang="it">Cosa</span><span lang="en">What</span></th><th><span lang="it">Obbligatorio</span><span lang="en">Required</span></th><th><span lang="it">Note</span><span lang="en">Notes</span></th></tr></thead>
+        <tbody>
+          <tr><td>Home Assistant</td><td><span lang="it">Sì</span><span lang="en">Yes</span></td><td><span lang="it">2025.8 o successivo</span><span lang="en">2025.8 or later</span></td></tr>
+          <tr><td><span lang="it">Una valvola per zona</span><span lang="en">One valve per zone</span></td><td><span lang="it">Sì</span><span lang="en">Yes</span></td><td><span lang="it">Entità <code>switch</code> o <code>valve</code> che apre e chiude l'acqua</span><span lang="en">A <code>switch</code> or <code>valve</code> entity that opens and closes the water</span></td></tr>
+          <tr><td><span lang="it">Sensore di umidità del terreno</span><span lang="en">Soil moisture sensor</span></td><td>No</td><td><span lang="it">Per formula, AI, allarme terreno secco e autoapprendimento</span><span lang="en">For the formula, the AI, dry soil alerts and self-learning</span></td></tr>
+          <tr><td><span lang="it">Entità meteo, sensore pioggia, vento</span><span lang="en">Weather entity, rain sensor, wind</span></td><td>No</td><td><span lang="it">Per i blocchi meteo; ogni controllo usa solo i dati disponibili</span><span lang="en">For the weather blocks; each check uses only the data available</span></td></tr>
+          <tr><td><span lang="it">Sensore di portata o contatore</span><span lang="en">Flow sensor or water meter</span></td><td>No</td><td><span lang="it">Per litri misurati, allarmi e irrigazione a litri</span><span lang="en">For measured liters, alerts and water by liters</span></td></tr>
+          <tr><td><span lang="it">AI</span><span lang="en">AI</span></td><td>No</td><td><span lang="it">Chiave OpenAI, Anthropic o Gemini, Ollama locale o un'entità AI Task</span><span lang="en">An OpenAI, Anthropic or Gemini key, local Ollama or an AI Task entity</span></td></tr>
+          <tr><td><span lang="it">App Companion e accesso remoto</span><span lang="en">Companion app and remote access</span></td><td><span lang="it">Solo per Live Activity</span><span lang="en">Only for Live Activities</span></td><td><span lang="it">Home Assistant Cloud o un tuo URL esterno HTTPS</span><span lang="en">Home Assistant Cloud or your own external HTTPS URL</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="block" id="faq">
+  <div class="wrap" style="max-width:860px">
+    <h2 class="big reveal" style="margin-bottom:30px"><span lang="it">Domande frequenti</span><span lang="en">Questions</span></h2>
+    <details class="reveal">
+      <summary><span lang="it">Posso usarla senza sensori?</span><span lang="en">Can I use it without sensors?</span></summary>
+      <p><span lang="it">Sì. Meteo e sensori sono tutti facoltativi. Con la formula <code>{{ 20 }}</code> ottieni un timer fisso con programmazione, sicurezze e registro.</span><span lang="en">Yes. Weather and sensors are all optional. With the formula <code>{{ 20 }}</code> you get a fixed timer with scheduling, safety and log.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">Quanto costa l'AI?</span><span lang="en">How much does the AI cost?</span></summary>
+      <p><span lang="it">Una richiesta per ciclo, più quelle di <i>Analizza ora</i>. Con modelli piccoli (es. <code>gpt-4.1-mini</code> o <code>gemini-2.5-flash</code>) è una frazione di centesimo a richiesta. Con Ollama locale, o AI Task su un modello locale, è gratis.</span><span lang="en">One request per cycle, plus any you run with <i>Analyze now</i>. With small models (e.g. <code>gpt-4.1-mini</code> or <code>gemini-2.5-flash</code>) it's a fraction of a cent per request. With local Ollama, or AI Task on a local model, it's free.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">Che dati riceve l'AI?</span><span lang="en">What data does the AI receive?</span></summary>
+      <p><span lang="it">Data e ora, posizione approssimata (un decimale), meteo attuale e previsione delle prossime 12 ore, pioggia recente e, per ogni zona, piante, umidità, volume, esposizione, portata, limiti e minuti della formula, più le tue note. Nient'altro.</span><span lang="en">Date and time, approximate location (one decimal place), current weather and the forecast for the next 12 hours, recent rain and, for each zone, plants, moisture, volume, exposure, flow rate, limits and formula minutes, plus your notes. Nothing else.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">La Live Activity funziona su Android?</span><span lang="en">Does the Live Activity work on Android?</span></summary>
+      <p><span lang="it">Sì, come Live Update da Android 16. Sulle versioni precedenti arriva come notifica normale che si aggiorna sul posto.</span><span lang="en">Yes, as a Live Update from Android 16. On older versions it arrives as a regular notification that updates in place.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">La Live Activity non compare: perché?</span><span lang="en">The Live Activity doesn't appear: why?</span></summary>
+      <p><span lang="it">Quasi sempre manca un requisito: app Companion non collegata o con notifiche spente, Live Activity disattivate nelle impostazioni iOS dell'app, accesso remoto assente. Prova col Wi-Fi spento: se l'app non apre Home Assistant, sistema prima l'accesso remoto.</span><span lang="en">Almost always a requirement is missing: Companion app not connected or with notifications off, Live Activities off in the app's iOS settings, or no remote access. Try with Wi-Fi off: if the app can't open Home Assistant, fix remote access first.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">Posso avere più impianti?</span><span lang="en">Can I have more than one system?</span></summary>
+      <p><span lang="it">Sì: aggiungi l'integrazione più volte, una per impianto (per esempio terrazzo e giardino). Un solo impianto basta per zone con esposizione, piante o formule diverse; ne serve un secondo solo per un orario, un meteo, un sensore pioggia o un'AI diversi.</span><span lang="en">Yes: add the integration more than once, one per system (for example terrace and garden). One system is enough for zones with different exposure, plants or formulas; you need a second one only for a different start time, weather, rain sensor or AI setup.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">Funziona con le mie automazioni esistenti?</span><span lang="en">Does it work alongside my existing automations?</span></summary>
+      <p><span lang="it">Sì. In quel caso imposta la chiusura di sicurezza a 0 e spegni la chiusura delle valvole all'avvio, altrimenti l'integrazione chiuderebbe anche le valvole aperte dalle tue automazioni. Le loro aperture finiranno nel registro come manuali.</span><span lang="en">Yes. In that case set the safety close to 0 and turn off closing valves on startup, otherwise the integration would also close valves opened by your automations. Their runs will show up in the log as manual openings.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">In che lingua sono i testi?</span><span lang="en">What language are the texts in?</span></summary>
+      <p><span lang="it">Form, entità e card seguono la lingua del tuo profilo. Notifiche, Live Activity, calendario e motivazioni dell'AI seguono la lingua di sistema: italiano e inglese, le altre lingue ripiegano sull'inglese.</span><span lang="en">Forms, entities and cards follow your profile language. Notifications, Live Activities, calendar and AI reasons follow the system language: Italian and English, other languages fall back to English.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">È gratis?</span><span lang="en">Is it free?</span></summary>
+      <p><span lang="it">Sì, è open source con licenza MIT. Se ti fa risparmiare acqua (e automazioni) puoi offrirmi un caffè.</span><span lang="en">Yes, it's open source under the MIT license. If it saves you water (and automations) you can buy me a coffee.</span></p>
+    </details>
+    <p class="reveal" style="margin-top:40px;color:var(--muted)">
+      <span lang="it">La guida completa, campo per campo, è nel <a href="https://github.com/acaonweb/irrigazione-ai/blob/main/README.it.md" target="_blank" rel="noopener">README</a>. Le novità di ogni versione sono nel <a href="https://github.com/acaonweb/irrigazione-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</span>
+      <span lang="en">The full field-by-field guide is in the <a href="https://github.com/acaonweb/irrigazione-ai#readme" target="_blank" rel="noopener">README</a>. What changed in each version is in the <a href="https://github.com/acaonweb/irrigazione-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final">
+  <div class="wrap">
+    <img class="ic reveal" src="assets/img/icon.png" alt="" width="512" height="512">
+    <h2 class="big reveal d1"><span lang="it">Il tuo giardino<br>ci pensa da solo.</span><span lang="en">Your garden<br>takes care of itself.</span></h2>
+    <div class="btns reveal d2" style="margin-top:40px">
+      <a class="btn primary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=acaonweb&amp;repository=irrigazione-ai&amp;category=integration" target="_blank" rel="noopener"><span lang="it">Installa Irrigazione AI</span><span lang="en">Install Irrigazione AI</span></a>
+      <a class="btn ghost" href="https://github.com/acaonweb/irrigazione-ai" target="_blank" rel="noopener">GitHub ›</a>
+    </div>
+    <p class="reveal d3" style="color:var(--muted);margin-top:50px">
+      <span lang="it">Ti piace? Offrimi un caffè.</span><span lang="en">Like it? Buy me a coffee.</span>
+    </p>
+    <a class="coffee reveal d3" href="https://buymeacoffee.com/acaonweb" target="_blank" rel="noopener" style="display:inline-block">
+      <img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&amp;emoji=%E2%98%95&amp;slug=acaonweb&amp;button_colour=FFDD00&amp;font_colour=000000&amp;font_family=Inter&amp;outline_colour=000000&amp;coffee_colour=ffffff" alt="Buy me a coffee">
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>© 2026 acaonweb · <span lang="it">Licenza MIT</span><span lang="en">MIT License</span> · <span lang="it">Non affiliato a Home Assistant / Open Home Foundation.</span><span lang="en">Not affiliated with Home Assistant / Open Home Foundation.</span></div>
+    <div class="links">
+      <a href="https://github.com/acaonweb/irrigazione-ai" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acaonweb/irrigazione-ai/issues" target="_blank" rel="noopener"><span lang="it">Segnala un problema</span><span lang="en">Report an issue</span></a>
+      <a href="https://github.com/acaonweb/irrigazione-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+      <a href="https://buymeacoffee.com/acaonweb" target="_blank" rel="noopener">Buy me a coffee</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
