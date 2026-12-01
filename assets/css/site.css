@@ -269,3 +269,10 @@ footer a { color: var(--muted); }
 .final { text-align: center; padding: 160px 0; background: radial-gradient(60% 60% at 50% 40%, rgba(47,140,255,.22), transparent 70%); }
 .final img.ic { width: 110px; margin: 0 auto 30px; }
 @media (max-width: 700px) { section.block { padding: 90px 0; } .hero { padding-top: 100px; } .final { padding: 100px 0; } }
+
+/* Funzioni non ancora rilasciate */
+.soon {
+  display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--amber);
+  background: rgba(255,179,0,.12); border: 1px solid rgba(255,179,0,.35);
+}
