@@ -136,6 +136,7 @@
           <li><span lang="it">Sistema, zone, programmazione, formula, AI e notifiche</span><span lang="en">System, zones, scheduling, formula, AI and notifications</span></li>
           <li><span lang="it">Valvole <code>switch</code> o <code>valve</code>, di qualsiasi marca</span><span lang="en"><code>switch</code> or <code>valve</code> entities, any brand</span></li>
           <li><span lang="it">Zone in parallelo o una dopo l'altra, se la pressione è bassa</span><span lang="en">Zones in parallel or one after another, if pressure is low</span></li>
+          <li><span lang="it">Pompa o valvola principale, se ce l'hai: si accende e si spegne da sola con le zone</span><span lang="en">Pump or main valve, if you have one: it turns on and off by itself with the zones</span></li>
           <li><span lang="it">Tutto in italiano e in inglese: form, entità, card, notifiche</span><span lang="en">All in English and Italian: forms, entities, cards, notifications</span></li>
         </ul>
       </div>
@@ -481,6 +482,7 @@
           <li><span lang="it">Chiusura di sicurezza per le valvole aperte a mano</span><span lang="en">Safety close for valves opened by hand</span></li>
           <li><span lang="it">Chiusura automatica delle valvole rimaste aperte se Home Assistant si riavvia a metà ciclo</span><span lang="en">Automatic closing of valves left open if Home Assistant restarts mid-cycle</span></li>
           <li><span lang="it">Tre tentativi di chiusura per valvola, con avviso se non si chiude</span><span lang="en">Three closing attempts per valve, with an alert if it won't close</span></li>
+          <li><span lang="it">Con una pompa: si accende dopo la valvola e si spegne prima, mai contro valvole chiuse</span><span lang="en">With a pump: it starts after the valve and stops before it, never against closed valves</span></li>
           <li><span lang="it">Durata sempre tra minimo e massimo della zona, qualunque cosa decidano formula o AI</span><span lang="en">Duration always between the zone's minimum and maximum, whatever the formula or the AI decide</span></li>
           <li><span lang="it">Formula personale che si rompe? Si usa quella predefinita e l'errore resta visibile</span><span lang="en">A custom formula breaks? The default one is used and the error stays visible</span></li>
           <li><span lang="it">AI che non risponde: formula, AI spenta o ciclo saltato, a tua scelta, sempre con notifica</span><span lang="en">AI not answering: formula, AI off or skip the cycle, your choice, always with a notification</span></li>
@@ -501,7 +503,7 @@
       <div class="tile reveal"><div class="icon blue"><svg><use href="#i-cal"/></svg></div><h3>1</h3><p lang="it">All'orario programmato partono solo le zone in programma quel giorno.</p><p lang="en">At the scheduled time only the zones due that day start.</p></div>
       <div class="tile reveal d1"><div class="icon amber"><svg><use href="#i-rain"/></svg></div><h3>2</h3><p lang="it">Pioggia, pioggia prevista, gelo o vento? Ciclo saltato e scritto nel calendario.</p><p lang="en">Rain, rain expected, frost or wind? Cycle skipped and logged in the calendar.</p></div>
       <div class="tile reveal d2"><div class="icon green"><svg><use href="#i-spark"/></svg></div><h3>3</h3><p lang="it">Timer manuale, oppure AI (litri ÷ portata) o formula per zona; poi × fattore appreso, dentro min e max.</p><p lang="en">Manual timer, or AI (liters ÷ flow rate) or per-zone formula; then × learned factor, within min and max.</p></div>
-      <div class="tile reveal d3"><div class="icon cyan"><svg><use href="#i-drop"/></svg></div><h3>4</h3><p lang="it">Le valvole si aprono, parte la Live Activity, alla fine il riepilogo dei litri.</p><p lang="en">Valves open, the Live Activity starts, and at the end comes the liters summary.</p></div>
+      <div class="tile reveal d3"><div class="icon cyan"><svg><use href="#i-drop"/></svg></div><h3>4</h3><p lang="it">Le valvole si aprono (e poi la pompa, se c'è), parte la Live Activity, alla fine il riepilogo dei litri.</p><p lang="en">Valves open (then the pump, if any), the Live Activity starts, and at the end comes the liters summary.</p></div>
     </div>
   </div>
 </section>
@@ -541,6 +543,7 @@
           <tr><td><span lang="it">Sensore di umidità del terreno</span><span lang="en">Soil moisture sensor</span></td><td>No</td><td><span lang="it">Per formula, AI, allarme terreno secco e autoapprendimento</span><span lang="en">For the formula, the AI, dry soil alerts and self-learning</span></td></tr>
           <tr><td><span lang="it">Entità meteo, sensore pioggia, vento</span><span lang="en">Weather entity, rain sensor, wind</span></td><td>No</td><td><span lang="it">Per i blocchi meteo; ogni controllo usa solo i dati disponibili</span><span lang="en">For the weather blocks; each check uses only the data available</span></td></tr>
           <tr><td><span lang="it">Sensore di portata o contatore</span><span lang="en">Flow sensor or water meter</span></td><td>No</td><td><span lang="it">Per litri misurati, allarmi e irrigazione a litri</span><span lang="en">For measured liters, alerts and water by liters</span></td></tr>
+          <tr><td><span lang="it">Pompa o valvola principale</span><span lang="en">Pump or main valve</span></td><td>No</td><td><span lang="it">Pozzo, cisterna, autoclave o valvola generale: si accende e si spegne insieme alle zone</span><span lang="en">Well, tank, booster or main valve: turned on and off together with the zones</span></td></tr>
           <tr><td><span lang="it">AI</span><span lang="en">AI</span></td><td>No</td><td><span lang="it">Chiave OpenAI, Anthropic o Gemini, Ollama locale o un'entità AI Task</span><span lang="en">An OpenAI, Anthropic or Gemini key, local Ollama or an AI Task entity</span></td></tr>
           <tr><td><span lang="it">App Companion e accesso remoto</span><span lang="en">Companion app and remote access</span></td><td><span lang="it">Solo per Live Activity</span><span lang="en">Only for Live Activities</span></td><td><span lang="it">Home Assistant Cloud o un tuo URL esterno HTTPS</span><span lang="en">Home Assistant Cloud or your own external HTTPS URL</span></td></tr>
         </tbody>
