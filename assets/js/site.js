@@ -49,20 +49,4 @@
     }
   }
 
-  // ----- Hero: la dashboard si raddrizza scorrendo -----
-  var shot = document.getElementById('heroShot');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (shot && !reduce) {
-    var ticking = false;
-    function update() {
-      var p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.6), 0), 1);
-      shot.style.setProperty('--tilt', (10 * (1 - p)).toFixed(2) + 'deg');
-      shot.style.setProperty('--zoom', (0.92 + 0.08 * p).toFixed(3));
-      ticking = false;
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  }
 })();
