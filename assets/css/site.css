@@ -137,7 +137,7 @@ section.block { padding: 130px 0; position: relative; }
 section.alt { background: var(--bg-2); }
 .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 16px; }
 .kicker.blue { color: var(--blue); } .kicker.green { color: var(--green); } .kicker.amber { color: var(--amber); } .kicker.red { color: var(--red); }
-h2.big { font-size: clamp(36px, 5.2vw, 64px); line-height: 1.06; }
+h2.big { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.08; text-transform: uppercase; letter-spacing: 0.01em; }
 p.sub { font-size: clamp(18px, 1.8vw, 21px); color: var(--muted); max-width: 680px; line-height: 1.5; margin: 22px 0 0; }
 .center p.sub { margin-left: auto; margin-right: auto; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-top: 70px; }
