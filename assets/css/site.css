@@ -308,3 +308,6 @@ footer a:hover { color: #c3e88d; }
   font-size: 12px; font-weight: 700; color: var(--amber);
   background: rgba(184,110,0,.1); border: 1px solid rgba(184,110,0,.35);
 }
+.chip.link { color: var(--text); display: inline-block; text-decoration: none; }
+.chip.link:hover { color: var(--blue); border-color: var(--blue); text-decoration: none; }
+.soon-dot { color: var(--amber); font-weight: 700; }

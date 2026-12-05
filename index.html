@@ -62,6 +62,7 @@
       <a href="#learning"><span lang="it">Apprendimento</span><span lang="en">Learning</span></a>
       <a href="#weather"><span lang="it">Meteo</span><span lang="en">Weather</span></a>
       <a href="#cards"><span lang="it">Card</span><span lang="en">Cards</span></a>
+      <a href="#notify"><span lang="it">Notifiche</span><span lang="en">Notifications</span></a>
       <a href="#flow"><span lang="it">Portata</span><span lang="en">Flow</span></a>
       <a href="#install"><span lang="it">Installa</span><span lang="en">Install</span></a>
       <a href="#faq">FAQ</a>
@@ -436,6 +437,39 @@
   </div>
 </section>
 
+<section class="block alt" id="notify" style="padding-top:110px;padding-bottom:110px">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <div class="kicker blue"><span lang="it">Notifiche</span><span lang="en">Notifications</span></div>
+        <h2 class="big" style="font-size:clamp(34px,5vw,56px)"><span lang="it">Dove vuoi tu.</span><span lang="en">Wherever you want.</span></h2>
+        <p class="sub">
+          <span lang="it">Avvio, fine, cicli saltati, terreno secco, errori: i messaggi arrivano sui servizi di notifica che hai già in Home Assistant, anche più di uno insieme. Il servizio va prima aggiunto a Home Assistant, di solito da <i>Impostazioni → Dispositivi e servizi → Aggiungi integrazione</i>; poi basta scriverne il nome nel campo <i>Altre notifiche</i>.</span>
+          <span lang="en">Start, end, skipped cycles, dry soil, errors: messages go to the notification services you already have in Home Assistant, even several at once. The service must first be added to Home Assistant, usually from <i>Settings → Devices &amp; services → Add integration</i>; then just enter its name in the <i>Other notifications</i> field.</span>
+        </p>
+      </div>
+      <div class="panel reveal d2">
+        <h3 style="font-size:20px;margin-bottom:6px"><span lang="it">I più usati, con la guida ufficiale</span><span lang="en">The most popular, with the official guide</span></h3>
+        <div class="chips">
+          <a class="chip link" href="https://companion.home-assistant.io/docs/notifications/notifications-basic/" target="_blank" rel="noopener"><span lang="it">App Home Assistant</span><span lang="en">Home Assistant app</span></a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/telegram_bot/" target="_blank" rel="noopener">Telegram <span class="soon-dot" title="In arrivo / Coming soon">•</span></a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/pushover/" target="_blank" rel="noopener">Pushover</a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/ntfy/" target="_blank" rel="noopener">ntfy <span class="soon-dot" title="In arrivo / Coming soon">•</span></a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/smtp/" target="_blank" rel="noopener">Email (SMTP) <span class="soon-dot" title="In arrivo / Coming soon">•</span></a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/discord/" target="_blank" rel="noopener">Discord <span class="soon-dot" title="In arrivo / Coming soon">•</span></a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/slack/" target="_blank" rel="noopener">Slack</a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/signal_messenger/" target="_blank" rel="noopener">Signal</a>
+          <a class="chip link" href="https://www.home-assistant.io/integrations/#notifications" target="_blank" rel="noopener">…</a>
+        </div>
+        <p class="caption" style="text-align:left;margin-top:18px">
+          <span lang="it"><span class="soon-dot">•</span> Telegram, ntfy, email e Discord creano entità di notifica: funzionano dalla prossima versione. Cosa scrivere per ogni servizio è spiegato nel <a href="https://github.com/acaonweb/irrigazione-ai/blob/main/README.it.md#4-notifiche-come-riceverle" target="_blank" rel="noopener">README</a>.</span>
+          <span lang="en"><span class="soon-dot">•</span> Telegram, ntfy, email and Discord create notify entities: they work from the next release. What to enter for each service is explained in the <a href="https://github.com/acaonweb/irrigazione-ai#4-notifications-how-to-get-them" target="_blank" rel="noopener">README</a>.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ SCHEDULE / PLANTS ============ -->
 <section class="block alt" id="zones">
   <div class="wrap center">
@@ -595,6 +629,10 @@
     <details class="reveal">
       <summary><span lang="it">Posso irrigare due volte al giorno?</span><span lang="en">Can I water twice a day?</span></summary>
       <p><span lang="it">Sì: in <i>Configura → Programmazione</i> apri la sezione <i>Seconda partenza</i>. Ogni partenza è un ciclo completo con i dati del momento, e puoi farla scattare solo quando fa caldo. Se invece l'acqua scorre via, prova le <i>Più passate</i> nel form della zona.</span><span lang="en">Yes: in <i>Configure → Scheduling</i> open the <i>Second start</i> section. Each start is a full cycle with fresh data, and you can make it run only when it's hot. If instead the water runs off, try <i>Several passes</i> in the zone form.</span></p>
+    </details>
+    <details class="reveal">
+      <summary><span lang="it">Dove ricevo le notifiche?</span><span lang="en">Where do I get the notifications?</span></summary>
+      <p><span lang="it">Su qualsiasi servizio di notifica configurato in Home Assistant: l'app sul telefono, Pushover, Slack, Signal e, dalla prossima versione, anche Telegram, ntfy, email e Discord. Prima aggiungi il servizio a Home Assistant seguendo la sua guida ufficiale, poi scrivine il nome in <i>Configura → Programmazione → Altre notifiche</i>.</span><span lang="en">On any notification service set up in Home Assistant: the phone app, Pushover, Slack, Signal and, from the next release, Telegram, ntfy, email and Discord too. First add the service to Home Assistant following its official guide, then enter its name in <i>Configure → Scheduling → Other notifications</i>.</span></p>
     </details>
     <details class="reveal">
       <summary><span lang="it">In che lingua sono i testi?</span><span lang="en">What language are the texts in?</span></summary>
